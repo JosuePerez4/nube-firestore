@@ -1,4 +1,3 @@
-version: '3.8'
 services:
   web:
     build: .
@@ -11,6 +10,6 @@ services:
     environment:
       - PORT=8080
       - GOOGLE_APPLICATION_CREDENTIALS=/secrets/key.json
-      - GOOGLE_CLOUD_PROJECT=nube-2025-i # Reemplaza con TU proyecto
+      - GOOGLE_CLOUD_PROJECT=prueba-firestore-479400 # Reemplaza con TU proyecto
       - FIRESTORE_DATABASE=db-notes # Reemplaza con TU base de datos
     command: uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload

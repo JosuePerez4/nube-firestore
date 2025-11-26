@@ -48,3 +48,50 @@ async def create_note(req: Request):
 
     # 5. Devolvemos el ID del documento recién creado
     return {"id": ref.id}
+
+# Endpoint: Actualizar una nota existente
+# Método: PUT /notes/{id}
+@app.put("/notes/{note_id}")
+async def update_note(note_id: str, req: Request):
+    # 1. Leemos el JSON del cuerpo de la petición
+    data = await req.json()
+    
+    # 2. Validamos que existan los campos obligatorios 'title' y 'content'
+    if not data.get("title") or not data.get("content"):
+        raise HTTPException(status_code=400, detail="Faltan 'title' o 'content'")
+    
+    # 3. Obtenemos la referencia al documento
+    ref = db.collection("notes").document(note_id)
+    
+    # 4. Verificamos que el documento exista
+    doc = ref.get()
+    if not doc.exists:
+        raise HTTPException(status_code=404, detail="Nota no encontrada")
+    
+    # 5. Actualizamos el documento con los nuevos datos
+    ref.update({
+        "title": data["title"],
+        "content": data["content"],
+        "updated_at": firestore.SERVER_TIMESTAMP
+    })
+    
+    # 6. Devolvemos el ID de la nota actualizada
+    return {"id": note_id, "message": "Nota actualizada correctamente"}
+
+# Endpoint: Eliminar una nota
+# Método: DELETE /notes/{id}
+@app.delete("/notes/{note_id}")
+async def delete_note(note_id: str):
+    # 1. Obtenemos la referencia al documento
+    ref = db.collection("notes").document(note_id)
+    
+    # 2. Verificamos que el documento exista
+    doc = ref.get()
+    if not doc.exists:
+        raise HTTPException(status_code=404, detail="Nota no encontrada")
+    
+    # 3. Eliminamos el documento
+    ref.delete()
+    
+    # 4. Devolvemos confirmación de eliminación
+    return {"id": note_id, "message": "Nota eliminada correctamente"}
